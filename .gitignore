@@ -1,0 +1,7 @@
+.env
+*.tar.gz
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+.DS_Store
