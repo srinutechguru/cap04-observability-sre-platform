@@ -1,0 +1,38 @@
+================================================================================
+cap04-observability-sre-platform — METHOD 1: LOCAL KIND (cka) RUNBOOK
+================================================================================
+
+1. Bootstrap & Validate (runs promtool + amtool + Kustomize + Terraform check)
+   cp .env.example .env
+   chmod +x scripts/*.sh
+   ./scripts/autofix.sh
+   ./scripts/validate.sh
+
+2. Provision 6 Namespaces via Terraform (Method 1)
+   cd terraform/method1-local-kind
+   terraform init && terraform validate && terraform apply -auto-approve
+   cd ../..
+
+   Sample Output:
+   created_namespaces = ["cap04-dev", "cap04-perf", "cap04-pre-prod", "cap04-prod", "cap04-qa", "cap04-uat"]
+
+3. Build & Load Custom Prometheus Config Image into KinD (cka)
+   ./scripts/build-and-load.sh v1.0.0
+
+4. Validate All 6 Kustomize Overlays
+   for env in dev qa perf uat pre-prod prod; do
+     kubectl kustomize "k8s/overlays/${env}" > /dev/null && echo "[OK] ${env}"
+   done
+
+5. Health Checks (When Monitoring Stack Is Running)
+   curl -sf http://localhost:9090/-/healthy && echo ""
+   curl -sf http://localhost:9093/-/healthy && echo ""
+   curl -sf http://localhost:3000/api/health && echo ""
+
+   Expected Output:
+   Prometheus Server is Healthy.
+   OK
+   {"database":"ok"}
+
+6. Cleanup
+   cd terraform/method1-local-kind && terraform destroy -auto-approve && cd ../..
