@@ -1,0 +1,22 @@
+================================================================================
+cap04-observability-sre-platform — JENKINS GITOPS + ARGOCD RUNBOOK
+================================================================================
+
+1. Required Jenkins Credentials
+   - dockerhub-creds   (Username/Password)
+   - github-creds      (Username/Password — PAT with repo write scope)
+   - slack-webhook-url (Secret text)
+
+2. Create GitOps Pipeline Job
+   - Name: cap04-observability-gitops
+   - Script Path: Jenkinsfile.gitops
+
+3. Deploy ArgoCD ApplicationSet
+   kubectl apply -f argocd/applicationset.yaml
+   kubectl get applications -n argocd | grep cap04
+
+4. Expected GitOps Flow
+   - Jenkins bumps srinutechguru/cap04-prom-config tag in
+     k8s/overlays/dev/kustomization.yaml with [skip ci].
+   - ArgoCD detects drift and auto-syncs cap04-dev.
+   - Promote higher environments sequentially via PR (qa -> perf -> uat -> pre-prod -> prod).

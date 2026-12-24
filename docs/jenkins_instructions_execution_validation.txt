@@ -1,0 +1,20 @@
+================================================================================
+cap04-observability-sre-platform — JENKINS DIRECT CI/CD RUNBOOK
+================================================================================
+
+1. Required Jenkins Credentials
+   - sonarqube-token      (Secret text)       -> http://localhost:9000
+   - nexus-creds          (Username/Password) -> http://localhost:8081
+   - dockerhub-creds      (Username/Password) -> srinutechguru
+   - kind-cka-kubeconfig  (Secret file)       -> ~/.kube/config
+   - slack-webhook-url    (Secret text)       -> #srinutechguru-cicd
+
+2. Create Pipeline Job
+   - Name: cap04-observability-direct
+   - Repo: https://github.com/srinutechguru/cap04-observability-sre-platform.git
+   - Script Path: Jenkinsfile
+
+3. Pipeline Flow (12 Stages)
+   Checkout -> promtool/amtool Validation -> SonarQube + Quality Gate ->
+   Nexus .tar.gz Bundle Archive -> Docker Build + Trivy -> Docker Hub Push ->
+   Deploy dev -> [Manual Approval] qa -> perf -> uat -> pre-prod -> prod

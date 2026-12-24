@@ -1,0 +1,22 @@
+================================================================================
+cap04-observability-sre-platform — METHOD 2: AWS EKS HELM RUNBOOK
+================================================================================
+
+1. Set Sensitive Grafana Admin Password (Never Commit Passwords)
+   export TF_VAR_grafana_admin_password="YourStrongGrafanaPassword123!"
+
+2. Deploy kube-prometheus-stack (65.1.1) via Terraform Helm Provider
+   cd terraform/method2-aws-eks
+   terraform init
+   terraform validate
+   terraform plan
+   terraform apply -auto-approve
+
+3. Apply PrometheusRule CRDs & Prod Grafana ALB Ingress
+   kubectl apply -k ../../k8s/overlays/prod
+   kubectl get prometheusrules -n cap04-prod
+   kubectl get ingress -n cap04-prod
+
+4. Destroy AWS Monitoring Stack When Done
+   kubectl delete -k ../../k8s/overlays/prod
+   terraform destroy -auto-approve
