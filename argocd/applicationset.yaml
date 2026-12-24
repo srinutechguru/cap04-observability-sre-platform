@@ -1,0 +1,44 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: cap04-observability-envs
+  namespace: argocd
+spec:
+  generators:
+    - list:
+        elements:
+          - env: dev
+            namespace: cap04-dev
+          - env: qa
+            namespace: cap04-qa
+          - env: perf
+            namespace: cap04-perf
+          - env: uat
+            namespace: cap04-uat
+          - env: pre-prod
+            namespace: cap04-pre-prod
+          - env: prod
+            namespace: cap04-prod
+  template:
+    metadata:
+      name: "cap04-{{env}}"
+      labels:
+        app: cap04-observability-sre-platform
+        env: "{{env}}"
+    spec:
+      project: default
+      source:
+        repoURL: "https://github.com/srinutechguru/cap04-observability-sre-platform.git"
+        targetRevision: HEAD
+        path: "k8s/overlays/{{env}}"
+      destination:
+        server: "https://kubernetes.default.svc"
+        namespace: "{{namespace}}"
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true
+          - ApplyOutOfSyncOnly=true
+          - ServerSideApply=true
